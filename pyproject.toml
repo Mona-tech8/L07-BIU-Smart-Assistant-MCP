@@ -1,0 +1,27 @@
+[project]
+name = "biu-smart-assistant-mcp"
+version = "1.0.0"
+description = "BIU Smart Assistant - Local MCP server connecting AI agents safely to Gmail (drafts only) and Google Calendar (primary calendar, Asia/Jerusalem)."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "google-api-python-client>=2.150.0",
+    "google-auth>=2.35.0",
+    "google-auth-httplib2>=0.2.0",
+    "google-auth-oauthlib>=1.2.1",
+    "mcp>=1.2.0,<2.0.0",
+    "python-dotenv>=1.0.0",
+    "tzdata>=2024.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-v"

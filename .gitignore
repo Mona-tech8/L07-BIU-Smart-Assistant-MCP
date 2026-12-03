@@ -1,0 +1,40 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Virtual environments & caches
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment variables & local config
+.env
+.env.*
+!.env.example
+
+# Google OAuth credentials, tokens, and secrets (NEVER commit)
+credentials.json
+client_secret*.json
+token.json
+*token*.json
+*secret*.json
+my_private/
+private/
+secrets/
+*.pem
+*.key
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
