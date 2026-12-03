@@ -86,7 +86,7 @@ flowchart LR
 ## 6. Project Directory Structure
 
 ```text
-L07/
+L07-BIU-Smart-Assistant-MCP/
 ├── PRD.md                       # Phase 1 Product Requirements Document
 ├── README.md                    # Complete project, architecture, QA & setup guide
 ├── RED_TEAM_REVIEW.md           # Independent academic Red Team audit & resolution log
@@ -134,10 +134,12 @@ L07/
 ### 7.2 Install Dependencies
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd L07
+git clone https://github.com/Mona-tech8/L07-BIU-Smart-Assistant-MCP.git
+cd L07-BIU-Smart-Assistant-MCP
 uv sync --python 3.13
 ```
+
+*(Repository: private GitHub repository `https://github.com/Mona-tech8/L07-BIU-Smart-Assistant-MCP`, branch `main`.)*
 
 ### 7.3 Place OAuth Credentials Outside the Repository
 
@@ -328,15 +330,19 @@ uv run pytest -v
 #### Initial Pre-Hardening Test Suite Baseline (PowerShell — 55 Tests)
 ![PowerShell terminal showing initial pre-hardening pytest verification: 55 passed in 0.96s](screenshots/test_results.png)
 
-### 10.2 Live MCP Integration Verification (Antigravity CLI)
+### 10.2 Live MCP Integration & Post-Hardening Verification (Antigravity CLI)
 
-After manual OAuth authorization via `uv run python auth_setup.py` and registering `biu-smart-assistant` in Antigravity CLI (`~/.gemini/config/mcp_config.json`), both tools were discovered via live MCP handshake and executed directly through MCP tool calls:
+To avoid creating unnecessary duplicate emails or calendar events, verification distinguishes cleanly between the **original live integration run** and **post-hardening verification**:
 
-| Integration Check | MCP Tool | Actual Execution Status | Real Google Resource ID | Safety Verification |
+1. **Original Live Integration Run (Pre-Hardening):** After manual OAuth authorization via `uv run python auth_setup.py` and registering `biu-smart-assistant` in Antigravity CLI (`~/.gemini/config/mcp_config.json`), both tools were executed live once through MCP tool calls to create the real Gmail draft and real Google Calendar event.
+2. **Post-Hardening Verification (After Red Team Fixes `RT-03`–`RT-11`, No Additional Google Writes):** Independently verified `uv lock --check` (`Resolved 58 packages in 1ms`), `uv run pytest -q` (**76 passed in 0.43s**), read-only OAuth credential validation confirming fail-closed granted-scope verification against the private `token.json`, and live Antigravity CLI `/mcp` tool discovery (`screenshots/mcp_connection.png`).
+
+| Verification Stage | Check / MCP Tool | Actual Execution Status | Real Google Resource ID | Safety Verification |
 | :--- | :--- | :--- | :--- | :--- |
-| **Antigravity CLI MCP Discovery** | `tools/list` | Connected (`biu-smart-assistant`) | — | Confirmed **exact 2 tools**: `create_email_draft`, `create_calendar_event` |
-| **Live Gmail Draft Creation** | `create_email_draft` | `success` (`draft_created`) | Draft ID: `r3405766765189624749` (Message ID: `1a23d0cf7f4f038c`) | `sent: false`; saved only in Gmail Drafts |
-| **Live Google Calendar Event** | `create_calendar_event` | `success` (`calendar_event_created`) | Event ID: `dao1i8ecmq8s2t26r5lpjf0rro` | `calendar_id: primary`, `Asia/Jerusalem`, `notifications_sent: false`, 0 guests |
+| **Post-Hardening Live Discovery** | Antigravity `/mcp` (`tools/list`) | Connected (`✓ biu-smart-assistant`) | — | Confirmed **exact 2 tools**: `create_email_draft`, `create_calendar_event` |
+| **Post-Hardening OAuth Validation** | `google_auth.load_credentials()` | Validated (read-only) | — | Verified private `token.json` passes fail-closed granted-scope checks without exposing secrets |
+| **Original Live Gmail Integration** | `create_email_draft` | `success` (`draft_created`) | Draft ID: `r3405766765189624749` (Message ID: `1a23d0cf7f4f038c`) | `sent: false`; saved only in Gmail Drafts (not re-run post-hardening) |
+| **Original Live Calendar Integration** | `create_calendar_event` | `success` (`calendar_event_created`) | Event ID: `dao1i8ecmq8s2t26r5lpjf0rro` | `calendar_id: primary`, `Asia/Jerusalem`, `notifications_sent: false`, 0 guests (not re-run post-hardening) |
 
 ### 10.3 Verified Integration Screenshots
 
@@ -410,5 +416,6 @@ A core security principle of this architecture is separating **Google OAuth scop
 
 In the interest of academic transparency for Assignment 03 at Bar-Ilan University:
 
-- **AI-Assisted Activities:** An AI coding assistant (Antigravity CLI) was used during development to help draft the initial [PRD.md](PRD.md), scaffold the Python modules ([server.py](server.py), [google_auth.py](google_auth.py), [auth_setup.py](auth_setup.py)), generate the mocked automated pytest suite (`tests/`), configure the local MCP registration, and structure technical documentation.
-- **Human Ownership & Verification:** All architectural decisions, security boundaries (minimal OAuth scopes, private out-of-repo credential storage, HITL guardrails), Google Cloud OAuth client setup, manual browser authorization (`auth_setup.py`), live Gmail/Google Calendar verification, and screenshot inspection were directed, executed, and verified by the student author.
+- **ChatGPT:** Used during project planning, architectural ideation, requirement refinement, prompt design, and review of academic documentation and submission readiness.
+- **Antigravity CLI:** Used as an interactive AI coding and verification assistant to draft [PRD.md](PRD.md), scaffold and harden the Python modules ([server.py](server.py), [google_auth.py](google_auth.py), [auth_setup.py](auth_setup.py)), build the mocked automated pytest suite (`tests/`), configure local MCP registration, perform the Red Team audit ([RED_TEAM_REVIEW.md](RED_TEAM_REVIEW.md)), and maintain technical documentation.
+- **Human Ownership & Verification:** All architectural decisions, security boundaries (minimal OAuth scopes, private out-of-repo credential storage, HITL guardrails), Google Cloud OAuth client setup, manual browser authorization (`auth_setup.py`), live Gmail/Google Calendar verification, screenshot privacy review/cropping, and private GitHub repository creation and publication were directed, executed, and verified by the student author.
